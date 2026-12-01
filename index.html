@@ -217,8 +217,8 @@ a.btn{text-decoration:none}
 <div id="modal" role="dialog" aria-modal="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js"></script>
-<script src="config.js"></script>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>document.write('<script src="config.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 /* gate: decrypts data.js (AES-256-GCM, key from the shared access code) and then starts the app */
 (function(){
