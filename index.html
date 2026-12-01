@@ -291,6 +291,10 @@ a.btn{text-decoration:none}
     $("ggo").onclick = go; $("gcode").onkeydown = e => { if (e.key === "Enter") go(); };
     setTimeout(() => $("gcode").focus(), 80);
   }
+  /* register / update the service worker right away (independent of unlocking and of the load event) */
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => { try{ r.update(); }catch(e){} }).catch(() => {});
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
 </script>
@@ -942,7 +946,7 @@ function viewAbout(){
 }
 
 /* ---------- PWA ---------- */
-if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){ window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
+/* service worker is registered by the gate script in <head> */
 
 /* ---------- boot ---------- */
 paintChrome();
