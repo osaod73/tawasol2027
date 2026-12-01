@@ -166,6 +166,24 @@ a.btn{text-decoration:none}
 .kv .k{color:var(--muted);font-size:14px}
 .kv .v{font-weight:700}
 .kv button img{width:34px;height:34px}
+.panel.info{padding:0;overflow:hidden}
+.ihead{padding:14px 16px 12px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff}
+.ititle{font-size:18px;font-weight:800;line-height:1.4}
+.itags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.itag{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 12px 4px}
+.stat{border-radius:14px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:24px;line-height:1.1;font-weight:800}
+.stat span{font-size:12px;font-weight:600;opacity:.85}
+.stat.s1{background:#e6f0fb;color:#12468a}.stat.s2{background:#fdf1d6;color:#8a6200}.stat.s3{background:#e4f4e6;color:#1b5e20}
+.ilist{padding:4px 16px 6px}
+.irow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);min-height:48px}
+.irow:last-child{border-bottom:0}
+.ik{color:var(--muted);font-size:13.5px;flex:0 0 96px}
+.iv{flex:1;font-weight:700;color:var(--navy);word-break:break-word}
+.isr{flex:0 0 auto;padding:0;background:none}.isr img{width:34px;height:34px}
+.ihint{padding:6px 16px 0;color:var(--muted);font-size:13px}
+.panel.info .chips{padding:6px 16px 14px}
 .cenrow{display:flex;gap:6px;margin:8px 0}
 .cenrow button{flex:1;min-height:40px;border-radius:10px;background:#fff;border:1.5px solid var(--line);font-weight:700;direction:ltr;font-size:13px}
 .cenrow button.on{background:#c8f7c5;border-color:var(--green)}
@@ -785,12 +803,15 @@ function schPanel(s, searchBtn){
   else if (nav === "gps") h = `<div class="panel"><h3>الموقع الجغرافي للمدرسة</h3>${s.lat && s.lng ? valRow("خرائط جوجل", s.lat + " , " + s.lng, ib("gps", "gps", "فتح") + ib("sharegps", "share", "مشاركة")) : `<div class="note">الموقع الجغرافي غير متوفر حالياً!</div>`}</div>`;
   else {
     const chips = [[s.mas === 1, "المدرسة فيها غرفة مصادر"], [s.min === 0, "المدرسة فيها رياض أطفال"], [s.branch === 10, "المدرسة فيها فرع مهني"], [s.branch === 12, "المدرسة فيها فرع تجاري"], [s.branch === 11, "المدرسة مهمشة"]].filter(c => c[0]);
-    const kv = (k, v, t) => `<span class="k">${k}</span><span class="v">${esc(v) || "—"}</span>${t ? `<button data-srch="${t}">${img("search")}</button>` : "<span></span>"}`;
-    h = `<div class="panel"><h3>بيانات المدرسة</h3><div class="kv">
-      ${kv("رقم السجل", s.file, 1)}${kv("الرقم الوطني", s.id, 2)}${kv("العنوان", s.addr)}${kv("المنطقة", REGIONS[s.region])}
-      ${kv("المرحلة", STAGE[s.stage])}${kv("جنس المدرسة", GENDER[s.type])}${kv("عدد الطلاب", s.stu)}${kv("عدد الشعب", s.cls)}
-      ${kv("أدنى صف", className(s.min))}${kv("أعلى صف", className(s.max))}${kv("عدد المعلمين", s.tch)}</div>
-      ${chips.length ? `<div class="gap"></div><div class="hint">بيانات أخرى…</div><div class="chips">${chips.map(c => `<span class="chip">${c[1]}</span>`).join("")}</div>` : ""}</div>`;
+    const row = (k, v, t) => `<div class="irow"><span class="ik">${k}</span><span class="iv">${esc(v) || "—"}</span>${t ? `<button class="isr" data-srch="${t}" aria-label="بحث">${img("search")}</button>` : ""}</div>`;
+    const stat = (n, l, c) => `<div class="stat ${c}"><b>${esc(n) || "—"}</b><span>${l}</span></div>`;
+    const lo = className(s.min), hi = className(s.max);
+    h = `<div class="panel info"><div class="ihead"><div class="ititle">${esc(name)}</div>
+        <div class="itags">${[STAGE[s.stage], GENDER[s.type], REGIONS[s.region]].filter(Boolean).map(t => `<span class="itag">${esc(t)}</span>`).join("")}</div></div>
+      <div class="stats">${stat(s.stu, "طالب وطالبة", "s1")}${stat(s.cls, "شعبة", "s2")}${stat(s.tch, "معلم ومعلمة", "s3")}</div>
+      <div class="ilist">${row("رقم السجل", s.file, 1)}${row("الرقم الوطني", s.id, 2)}${row("العنوان", s.addr)}${row("المنطقة", REGIONS[s.region])}
+        ${row("المرحلة", STAGE[s.stage])}${row("جنس المدرسة", GENDER[s.type])}${row("الصفوف", lo && hi ? lo + "  ←  " + hi : (lo || hi))}</div>
+      ${chips.length ? `<div class="ihint">بيانات أخرى</div><div class="chips">${chips.map(c => `<span class="chip">${c[1]}</span>`).join("")}</div>` : ""}</div>`;
   }
   p.innerHTML = h;
   const A = {
